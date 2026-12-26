@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Fraud Dashboard</title>
+<style>
+  body { font-family: sans-serif; margin: 30px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  .BLOCK { background: #ffd6d6; }
+  .REVIEW { background: #fff3c4; }
+  .ALLOW { background: #d9f7d9; }
+</style>
+</head>
+<body>
+<h1>Fraud Detection Dashboard</h1>
+<h3 id="summary"></h3>
+<table>
+  <thead><tr><th>ID</th><th>Amount</th><th>Risk</th><th>Decision</th><th>Time</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+async function load() {
+  const data = await (await fetch('/api/history')).json();
+  const count = d => data.filter(t => t.decision === d).length;
+  document.getElementById('summary').textContent =
+    `Total: ${data.length} | Blocked: ${count('BLOCK')} | Review: ${count('REVIEW')} | Allowed: ${count('ALLOW')}`;
+  document.getElementById('rows').innerHTML = data.reverse().map(t => `
+    <tr class="${t.decision}">
+      <td>${t.id}</td><td>${t.amount}</td>
+      <td>${(t.riskScore * 100).toFixed(2)}%</td>
+      <td>${t.decision}</td><td>${new Date(t.createdAt).toLocaleString()}</td>
+    </tr>`).join('');
+}
+load();
+setInterval(load, 3000);
+</script>
+</body>
+</html>
